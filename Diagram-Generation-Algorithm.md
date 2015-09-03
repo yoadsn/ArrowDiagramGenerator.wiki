@@ -32,4 +32,43 @@ It is expected that for a valid project there would be a single node which has n
 
 Here is how such a diagram would look like:
 
+[[images/step1.png]]
 
+### Reducing Complexity ###
+
+For the purpose of an arrow diagram, complexity is your prime enemy. When something in the diagram does not add information, you would want to get rid of it.
+
+My first change to the diagram was to reduce such complexity by calculating the [transitive reduction](https://en.wikipedia.org/wiki/Transitive_reduction) of the graph. That basically means that if there is an edge connecting two nodes when there exists also an indirect path between them, the direct path is removed.
+
+In the example presented, edges [1,6] and [5,7] should be reduced.
+
+The transitive reduction of the above graph would be something like this:
+
+[[images/step2.png]]
+
+#### Exploding ###
+
+I call this step *exploding* since I create an arrow diagram by exploding every node to an activity edge with two start and end event nodes. I also maintain the dependencies by connecting each end event node of an activity to the start event node of a dependent activity with a *dummy edge* which in arrow diagrams represents a dependency which is not an activity.
+
+Exploding the example would produce the above verbose graph:
+
+[[images/step2.png]]
+
+### Redirecting ###
+
+At this step, I follow a rule which says that every group of nodes which share a group of dependencies should be pointed by these dependencies indirectly via only a single node. This sounds complex, but it basically means that I do a greedy run, trying to get less dummy arrows pointing at nodes. So, again, reducing complexity.
+
+Let me give a simple example:
+
+[[images/step4-example-step1.png]]
+
+This arrow diagram shows that:
+
+- Nodes `D, E` Depend on `A`
+- Nodes `D, E, F` Depend on `B, C`
+
+Say node B is now processed, Being greedy, it would like to "own" all the dependencies of its dependents. So in this case, we can see that its dependents (D, E, F) all rely on B which is obvious, but also on C.
+
+Note that D, E, F do not depend on A together, since A is shared only by D, E.
+
+Now, B can "own" the dependency on C by depending on it. This way its dependents D, E, F would "get" this dependency indirectly by node B. This trades 3 edges with one edge and in that respect reduces complexity.
