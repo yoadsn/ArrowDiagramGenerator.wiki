@@ -67,8 +67,45 @@ This arrow diagram shows that:
 - Nodes `D, E` Depend on `A`
 - Nodes `D, E, F` Depend on `B, C`
 
-Say node B is now processed, Being greedy, it would like to "own" all the dependencies of its dependents. So in this case, we can see that its dependents (D, E, F) all rely on B which is obvious, but also on C.
+Say node `B` is now processed, Being greedy, it would like to "own" all the dependencies of its dependents. So in this case, we can see that its dependents `D, E, F` all rely on `B` which is obvious, but also on `C`.
 
-Note that D, E, F do not depend on A together, since A is shared only by D, E.
+Note that `D, E, F` do not depend on `A` together, since `A` is shared only by `D, E`.
 
-Now, B can "own" the dependency on C by depending on it. This way its dependents D, E, F would "get" this dependency indirectly by node B. This trades 3 edges with one edge and in that respect reduces complexity.
+Now, `B` can "own" the dependency on `C` by depending on it itself. This way its dependents `D, E, F` would "get" this dependency indirectly by node `B`. This trades 3 edges with one edge and in that respect reduces complexity.
+
+Doing that, we get:
+
+[[images/step4-example-step2.png]]
+
+Now, all of `C`'s dependents (`B`) get their dependencies via `C`.
+
+Moving on to process node `A`, all of it's dependents `D, E` depend on `A` which is obvious but also on `B`. Being greedy, `A` would redirect the `B` dependency to be delivered by him like this:
+
+[[images/step4-example-step3.png]]
+
+> Note: This step only processes *end event* nodes since it only redirects dummy edges. Also, we treat all the nodes as equals but this step works because of the way the arrow diagram was *exploded* from the corresponding node diagram. Convince yourself that it works. (If not, give me feedback!)
+
+There are some edge cases the algorithm handles but by and large this is how the redirection step works.
+
+Back to the main example, this is how it would look after the redirect step:
+
+[[images/step4.png]]
+
+### Redundant Edge Reduction ###
+
+This stage is also about reducing the complexity (you guessed it). Some edges add no information to the graph, namely, edges which are dummy edges (represent dependency) and are either:
+
+- Are the only out edge of a node - That means the node they point at is the only dependent on that node.
+- Are the only in edge of a node - That means that the node they point from is the only dependency of that node.
+
+In both cases, the edge can be removed and the nodes it connected could be merged.
+
+One edge case here is that this could create *parallel edges* where multiple edges connect the same pair of nodes. Currently the algorithm does not reduce edges in those cases although this could possibly be improved.
+
+Here, in red and blue are the nodes and edges which could be removed and merged together:
+ 
+[[images/step5.png]]
+
+And the result after the reduction:
+
+[[images/step6.png]]
