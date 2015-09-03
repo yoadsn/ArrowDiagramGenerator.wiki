@@ -109,3 +109,34 @@ Here, in red and blue are the nodes and edges which could be removed and merged 
 And the result after the reduction:
 
 [[images/step6.png]]
+
+## Possible Improvements ##
+
+While not strictly part of an arrow diagram structure, some extra complexity reduction steps are possible. These steps are not yet implemented and require some more thought.
+
+### Consolidation ###
+
+There are cases where a group of activities could be consolidated onto a single edge. For example consider this example:
+
+[[images/addition-a-1.png]]
+
+Assuming the duration of activities `1, 2, 3` is similar, we could lose some accuracy but draw the much simpler diagram:
+
+[[images/addition-a-2.png]]
+
+
+Another consolidation candidate is this:
+
+[[images/addition-b-1.png]]
+
+Which could simply be represented as:
+
+[[images/addition-b-2.png]]
+
+### Milestones ###
+
+Somewhat low hanging fruit, a *milestone* is an activity with zero duration, it represents some integration point or a common event of activities being completed. By inspecting the duration of an activity, it could be *exploded* into a node and not an edge on the arrow diagram, and thus reduce complexity further.
+
+IDesign's notation for *milestone* nodes is:
+
+[[images/addition-c.png]]
