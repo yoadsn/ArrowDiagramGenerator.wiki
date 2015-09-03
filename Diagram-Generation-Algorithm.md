@@ -48,11 +48,11 @@ The transitive reduction of the above graph would be something like this:
 
 #### Exploding ###
 
-I call this step *exploding* since I create an arrow diagram by exploding every node to an activity edge with two start and end event nodes. I also maintain the dependencies by connecting each end event node of an activity to the start event node of a dependent activity with a *dummy edge* which in arrow diagrams represents a dependency which is not an activity.
+I call this step *exploding* since I create an arrow diagram by exploding every node to an activity edge with two start and end event nodes. I also maintain the dependencies by connecting each end event node of an activity to the start event node of a dependent activity with a *dummy edge* which in arrow diagrams represents an edge which is not an activity.
 
-Exploding the example would produce the above verbose graph:
+Exploding the example would produce the below verbose graph:
 
-[[images/step2.png]]
+[[images/step3.png]]
 
 ### Redirecting ###
 
@@ -83,6 +83,8 @@ Moving on to process node `A`, all of it's dependents `D, E` depend on `A` which
 
 [[images/step4-example-step3.png]]
 
+What we got is a clearer representation of the fact that `D, E` depend on `A, B, C` but `F` only depends on `B, C`.
+
 > Note: This step only processes *end event* nodes since it only redirects dummy edges. Also, we treat all the nodes as equals but this step works because of the way the arrow diagram was *exploded* from the corresponding node diagram. Convince yourself that it works. (If not, give me feedback!)
 
 There are some edge cases the algorithm handles but by and large this is how the redirection step works.
@@ -93,10 +95,10 @@ Back to the main example, this is how it would look after the redirect step:
 
 ### Redundant Edge Reduction ###
 
-This stage is also about reducing the complexity (you guessed it). Some edges add no information to the graph, namely, edges which are dummy edges (represent dependency) and are either:
+This stage is also about reducing the complexity (you guessed it). Some edges add no information to the graph, namely, edges which are dummy edges (represent dependency) and are either or both:
 
-- Are the only out edge of a node - That means the node they point at is the only dependent on that node.
-- Are the only in edge of a node - That means that the node they point from is the only dependency of that node.
+- The only out-edge of a node - That means the node they point at is the only dependent on that node.
+- The only in-edge of a node - That means that the node they point from is the only dependency of that node.
 
 In both cases, the edge can be removed and the nodes it connected could be merged.
 
